@@ -1,48 +1,44 @@
-import React, { useState, useEffect } from 'react';
-import logo from './logo.svg';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, NavLink } from 'react-router-dom';
+import './index.css';
 import './App.css';
+import TopNav from './components/TopNav';
+import Sidebar from './components/Sidebar';
+import Dashboard from './routes/Dashboard';
+import Markets from './routes/Markets';
+import Portfolio from './routes/Portfolio';
+import Alerts from './routes/Alerts';
 
 // PUBLIC_INTERFACE
 function App() {
-  const [theme, setTheme] = useState('light');
-
-  // Effect to apply theme to document element
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
-
-  // PUBLIC_INTERFACE
-  const toggleTheme = () => {
-    setTheme(prevTheme => prevTheme === 'light' ? 'dark' : 'light');
-  };
-
+  /** App root with Ocean Professional dark theme, top navigation, sidebar, and route views. */
   return (
-    <div className="App">
-      <header className="App-header">
-        <button 
-          className="theme-toggle" 
-          onClick={toggleTheme}
-          aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-        >
-          {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
-        </button>
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <p>
-          Current theme: <strong>{theme}</strong>
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <Router>
+      <div className="app-root" data-theme="dark">
+        <TopNav />
+        <div className="app-body">
+          <Sidebar />
+          <main className="main-content">
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/markets" element={<Markets />} />
+              <Route path="/portfolio" element={<Portfolio />} />
+              <Route path="/alerts" element={<Alerts />} />
+              {/* Fallback */}
+              <Route
+                path="*"
+                element={
+                  <div className="card">
+                    <h2>Page not found</h2>
+                    <p>Return to <NavLink to="/">Dashboard</NavLink>.</p>
+                  </div>
+                }
+              />
+            </Routes>
+          </main>
+        </div>
+      </div>
+    </Router>
   );
 }
 
