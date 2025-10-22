@@ -11,6 +11,23 @@ async function http(path, params) {
   return res.json();
 }
 
+/**
+ * Lightweight HEAD request helper.
+ * Tries HEAD first (no body), falls back to GET if HEAD not allowed by server.
+ */
+async function httpHeadOrGet(path) {
+  const url = BASE + path;
+  try {
+    const res = await fetch(url, { method: 'HEAD' });
+    if (res.ok) return true;
+    // Some proxies may not support HEAD; fall back to GET minimal
+    const fallback = await fetch(url, { method: 'GET' });
+    return fallback.ok;
+  } catch {
+    return false;
+  }
+}
+
 // PUBLIC_INTERFACE
 export async function getMarketData(vs = VS_DEFAULT, perPage = 50, page = 1) {
   /** Get market data list of coins with prices. */
@@ -54,4 +71,12 @@ export async function getSimplePrice(idsCsv, vs = VS_DEFAULT) {
   /** Get simple price map for coin ids CSV. */
   if (!idsCsv) return {};
   return http('/simple/price', { ids: idsCsv, vs_currencies: vs });
+}
+
+// PUBLIC_INTERFACE
+export async function ping() {
+  /** Check CoinGecko API connectivity via /ping. Returns true if reachable. */
+  // Try using HEAD to minimize payload, with graceful fallback and error handling.
+  const ok = await httpHeadOrGet('/ping');
+  return ok;
 }
